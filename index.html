@@ -32,7 +32,12 @@
 
         body { 
             font-family: 'Plus Jakarta Sans', sans-serif; 
-            background-color: var(--bg); 
+            background-color: #eef2ff;
+            background-image:
+                radial-gradient(circle at 8% 12%, rgba(129, 140, 248, 0.22), transparent 28%),
+                radial-gradient(circle at 92% 88%, rgba(56, 189, 248, 0.18), transparent 30%),
+                linear-gradient(135deg, #f8fafc 0%, #eef2ff 52%, #ecfeff 100%);
+            background-attachment: fixed;
             color: var(--text-main); 
             display: flex; 
             min-height: 100vh;
@@ -42,8 +47,9 @@
         /* Sidebar Design */
         aside { 
             width: var(--sidebar-width); 
-            background: var(--sidebar-bg); 
-            border-right: 1px solid var(--border); 
+            background: linear-gradient(180deg, #1e1b4b 0%, #312e81 58%, #3730a3 100%);
+            border-right: 1px solid rgba(30, 27, 75, 0.35);
+            backdrop-filter: blur(18px);
             position: fixed; 
             height: 100vh; 
             display: flex; 
@@ -56,7 +62,7 @@
             padding: 0 12px 32px; 
             font-weight: 800; 
             font-size: 22px; 
-            color: var(--primary); 
+            color: white;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -72,25 +78,25 @@
             align-items: center; 
             gap: 14px; 
             font-weight: 600; 
-            color: var(--text-sub); 
+            color: rgba(255, 255, 255, 0.76);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .menu-item:hover { 
-            background: var(--primary-light); 
-            color: var(--primary); 
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
             transform: translateX(4px);
         }
 
         .menu-item.active { 
-            background: var(--primary); 
+            background: linear-gradient(135deg, #818cf8, #60a5fa);
             color: white; 
-            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+            box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.45);
         }
 
         .sidebar-footer {
             padding-top: 20px;
-            border-top: 1px solid var(--border);
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
             margin-top: auto;
         }
 
@@ -123,13 +129,35 @@
             display: flex; 
             justify-content: space-between; 
             align-items: flex-end; 
-            margin-bottom: 40px; 
+            margin-bottom: 32px;
+            padding: 28px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            background:
+                linear-gradient(120deg, rgba(79, 70, 229, 0.96), rgba(59, 130, 246, 0.88) 58%, rgba(14, 165, 233, 0.86));
+            box-shadow: 0 18px 35px rgba(59, 130, 246, 0.18);
+            overflow: hidden;
+            position: sticky;
+            top: 20px;
+            z-index: 20;
         }
 
-        h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
-        .subtitle { color: var(--text-sub); font-size: 16px; }
+        header::after {
+            content: '';
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            right: -70px;
+            top: -110px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+        }
 
-        .actions { display: flex; gap: 12px; }
+        header > div:first-child { position: relative; z-index: 1; }
+        h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; color: white; }
+        .subtitle { color: rgba(255, 255, 255, 0.82); font-size: 16px; }
+
+        .actions { display: flex; gap: 12px; position: relative; z-index: 1; }
         
         .btn { 
             padding: 12px 20px; 
@@ -142,7 +170,7 @@
             display: flex; 
             align-items: center; 
             gap: 10px;
-            background: white;
+            background: rgba(255, 255, 255, 0.94);
             color: var(--text-main);
         }
 
@@ -158,8 +186,8 @@
         }
 
         .link-card { 
-            background: var(--card-bg); 
-            border: 1px solid var(--border); 
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             padding: 20px; 
             border-radius: var(--radius-lg); 
             text-decoration: none; 
@@ -200,6 +228,21 @@
         .card-folder .tag-type { background: var(--folder-bg); color: var(--folder-color); }
         .card-file .tag-type { background: var(--file-bg); color: var(--file-color); }
 
+        .link-card.visited { border-color: #a7f3d0; background: rgba(236, 253, 245, 0.9); }
+        .visited-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 6px;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: #d1fae5;
+            color: #047857;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
         .status-badge { 
             font-size: 12px; color: var(--primary); background: var(--primary-light); 
             padding: 6px 14px; border-radius: 100px; margin-top: 12px; 
@@ -216,7 +259,8 @@
         }
 
         .modal-content { 
-            background: white; padding: 40px; border-radius: 24px; width: 100%; max-width: 500px; 
+            background: rgba(255, 255, 255, 0.96); padding: 40px; border-radius: 24px; width: 100%; max-width: 500px;
+            box-shadow: 0 24px 70px rgba(30, 41, 59, 0.2);
         }
 
         textarea { 
@@ -227,6 +271,58 @@
         .error-box {
             background: #fef2f2; color: #b91c1c; padding: 16px; border-radius: var(--radius-md);
             margin-bottom: 20px; font-size: 14px; border: 1px solid #fee2e2;
+        }
+
+        .app-footer {
+            margin-top: 48px;
+            padding: 18px 8px 4px;
+            border-top: 1px solid rgba(148, 163, 184, 0.22);
+            color: #64748b;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-sheet:hover { background: #d1fae5; transform: translateY(-1px); }
+        .menu-item:focus-visible, .btn:focus-visible, .btn-sheet:focus-visible, .link-card:focus-visible {
+            outline: 3px solid rgba(99, 102, 241, 0.35);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 900px) {
+            :root { --sidebar-width: 230px; }
+            main { padding: 32px 28px; }
+            .link-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+        }
+
+        @media (max-width: 640px) {
+            body { display: block; }
+            aside {
+                position: sticky;
+                top: 0;
+                width: 100%;
+                height: auto;
+                min-height: 0;
+                padding: 14px 12px 12px;
+                box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            }
+            .sidebar-header { padding: 0 6px 14px; font-size: 19px; }
+            .menu-list { display: flex; gap: 8px; overflow-x: auto; padding: 0 2px 4px; }
+            .menu-item { flex: 0 0 auto; margin: 0; padding: 10px 13px; gap: 8px; font-size: 12px; }
+            .menu-item:hover { transform: none; }
+            .sidebar-footer { padding-top: 12px; }
+            .btn-sheet { padding: 10px; font-size: 12px; }
+            main { margin-left: 0; padding: 26px 16px 34px; }
+            header { display: block; margin-bottom: 26px; }
+            header { padding: 22px 20px; border-radius: 20px; top: 118px; }
+            h1 { font-size: 26px; }
+            .subtitle { font-size: 13px; }
+            .actions { margin-top: 18px; gap: 8px; }
+            .btn { flex: 1; justify-content: center; padding: 11px 10px; font-size: 12px; }
+            .link-grid { grid-template-columns: 1fr; gap: 12px; }
+            .link-card { padding: 16px; gap: 14px; }
+            .modal-content { width: calc(100% - 28px); padding: 24px; border-radius: 18px; }
+            textarea { height: 150px; }
         }
     </style>
 </head>
@@ -267,6 +363,10 @@
 
         <div id="errorMessage" style="display:none" class="error-box"></div>
         <div id="content" class="link-grid"></div>
+
+        <footer class="app-footer">
+            Pengembang aplikasi: Wartam - SMP Negeri 4 Majenang
+        </footer>
     </main>
 
     <div id="updateModal" class="modal">
@@ -289,6 +389,26 @@
 
         let dynamicTabs = [];
         let currentTab = null;
+        let visitedLinks = new Set();
+        try {
+            visitedLinks = new Set(JSON.parse(localStorage.getItem('drivehub_visited_links') || '[]'));
+        } catch (e) {
+            localStorage.removeItem('drivehub_visited_links');
+        }
+
+        function markLinkVisited(url, card) {
+            if (!url || url === '#') return;
+            visitedLinks.add(url);
+            localStorage.setItem('drivehub_visited_links', JSON.stringify([...visitedLinks]));
+            card.classList.add('visited');
+            const mark = card.querySelector('.visited-mark');
+            if (mark) mark.style.display = 'inline-flex';
+        }
+
+        function getTabDisplayName(tab) {
+            if (!tab) return '';
+            return tab.name.startsWith('Folder ') ? tab.name : `Folder ${tab.name}`;
+        }
 
         async function initApp() {
             const menuContainer = document.getElementById('sidebarMenu');
@@ -333,7 +453,7 @@
                 const li = document.createElement('li');
                 li.className = `menu-item ${currentTab && currentTab.gid === tab.gid ? 'active' : ''}`;
                 li.onclick = () => switchMenu(tab, li);
-                li.innerHTML = `<span>📁</span><span>${tab.name}</span>`;
+                li.innerHTML = `<span>📁</span><span>${getTabDisplayName(tab)}</span>`;
                 menuContainer.appendChild(li);
             });
         }
@@ -343,8 +463,9 @@
             document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
             if (el) el.classList.add('active');
             
-            document.getElementById('pageTitle').innerText = tab.name;
-            document.getElementById('pageSubtitle').innerText = `Folder dalam kategori ${tab.name}`;
+            const displayName = getTabDisplayName(tab);
+            document.getElementById('pageTitle').innerText = displayName;
+            document.getElementById('pageSubtitle').innerText = `File/Folder dalam ${displayName}`;
             fetchData();
         }
 
@@ -354,13 +475,22 @@
             content.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px;">Memuat data...</div>`;
             
             try {
-                const res = await fetch(`${APP_CONFIG.csvBaseUrl}&gid=${currentTab.gid}&t=${Date.now()}`);
-                const text = await res.text();
-                const data = parseCSV(text);
-                displayCards(data);
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 20000);
+                const res = await fetch(`${APP_CONFIG.backendUrl}?action=getTabData&gid=${encodeURIComponent(currentTab.gid)}&t=${Date.now()}`, {
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                clearTimeout(timeout);
+                if (!res.ok) throw new Error(`Server backend merespons HTTP ${res.status}`);
+                const result = await res.json();
+                if (!result.success) throw new Error(result.error || 'Gagal mengambil data tab');
+                displayCards(result.items || []);
                 document.getElementById('updateText').innerText = "Update: " + new Date().toLocaleTimeString();
             } catch (e) {
-                content.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color:red;">Gagal memuat data dari Sheets.</div>`;
+                console.error('Gagal memuat data tab:', e);
+                const detail = e.name === 'AbortError' ? 'Waktu tunggu habis.' : e.message;
+                content.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color:#b91c1c;">Gagal memuat data dari Sheets.<br><small>${detail}</small></div>`;
             }
         }
 
@@ -369,7 +499,14 @@
             if (lines.length < 2) return [];
             return lines.slice(1).map(line => {
                 const parts = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.trim().replace(/^"|"$/g, ''));
-                return { cat: parts[0], type: parts[1], name: parts[2], url: parts[3] };
+                const urlIndex = parts.findIndex(value => /^https?:\/\//i.test(value));
+                const nameIndex = urlIndex > 0 ? urlIndex - 1 : 2;
+                return {
+                    cat: parts[0] || '',
+                    type: parts[1] || '',
+                    name: parts[nameIndex] || parts[0] || 'Tanpa Nama',
+                    url: urlIndex > -1 ? parts[urlIndex] : ''
+                };
             }).filter(i => i.url);
         }
 
@@ -386,13 +523,15 @@
                 card.className = `link-card ${isFolder ? 'card-folder' : 'card-file'}`;
                 card.href = item.url;
                 card.target = "_blank";
+                if (visitedLinks.has(item.url)) card.classList.add('visited');
                 card.innerHTML = `
                     <div class="icon-container">${isFolder ? '📂' : '📄'}</div>
                     <div class="card-content">
-                        <div class="card-name">${item.name}</div>
+                        <div class="card-name">${item.name}<span class="visited-mark" style="display:${visitedLinks.has(item.url) ? 'inline-flex' : 'none'}">✓ Sudah dibuka</span></div>
                         <div class="tag-type">${isFolder ? 'Folder' : 'File'}</div>
                     </div>
                 `;
+                card.addEventListener('click', () => markLinkVisited(item.url, card));
                 content.appendChild(card);
                 setTimeout(() => { card.style.opacity = "1"; card.style.transform = "translateY(0)"; }, index * 30);
             });
