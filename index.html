@@ -94,6 +94,13 @@
             box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.45);
         }
 
+        .menu-lock {
+            margin-left: auto;
+            font-size: 10px;
+            opacity: 0.8;
+            white-space: nowrap;
+        }
+
         .sidebar-footer {
             padding-top: 20px;
             border-top: 1px solid rgba(255, 255, 255, 0.16);
@@ -177,6 +184,7 @@
         .btn:hover { background: #f8fafc; transform: translateY(-1px); box-shadow: var(--shadow); }
         .btn-primary { background: var(--primary); color: white; border: none; }
         .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4); }
+        .admin-menu { display: none !important; }
 
         /* Grid */
         .link-grid { 
@@ -357,7 +365,10 @@
             </div>
             <div class="actions">
                 <button class="btn" onclick="initApp()">🔄 Refresh Menu</button>
-                <button class="btn btn-primary" onclick="openModal()">⚡ Update Drive</button>
+                <button id="adminLoginBtn" class="btn" onclick="loginAdmin()">🔐 Admin</button>
+                <button id="updateDriveBtn" class="btn btn-primary admin-menu" onclick="openModal()">⚡ Update Drive</button>
+                <button id="createSheetBtn" class="btn admin-menu" onclick="createSheet()">＋ Tambah Sheet</button>
+                <button id="deleteSheetBtn" class="btn admin-menu" onclick="deleteSheet()">🗑 Hapus Sheet</button>
             </div>
         </header>
 
@@ -389,6 +400,7 @@
 
         let dynamicTabs = [];
         let currentTab = null;
+        let adminToken = sessionStorage.getItem('drivehub_admin_token') || '';
         let visitedLinks = new Set();
         try {
             visitedLinks = new Set(JSON.parse(localStorage.getItem('drivehub_visited_links') || '[]'));
@@ -410,10 +422,77 @@
             return tab.name.startsWith('Folder ') ? tab.name : `Folder ${tab.name}`;
         }
 
+        function setAdminMode(token) {
+            adminToken = token;
+            sessionStorage.setItem('drivehub_admin_token', token);
+            document.getElementById('updateDriveBtn').classList.remove('admin-menu');
+            document.getElementById('createSheetBtn').classList.remove('admin-menu');
+            document.getElementById('deleteSheetBtn').classList.remove('admin-menu');
+            document.getElementById('adminLoginBtn').innerText = '✓ Admin Aktif';
+        }
+
+        async function loginAdmin() {
+            const pin = prompt('Masukkan PIN admin:');
+            if (!pin) return;
+            try {
+                const response = await fetch(APP_CONFIG.backendUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'adminAuth', pin: pin })
+                });
+                const result = await response.json();
+                if (!result.success || !result.token) throw new Error(result.error || 'PIN admin salah.');
+                setAdminMode(result.token);
+                alert('Akses admin berhasil dibuka.');
+            } catch (e) {
+                alert('Akses ditolak: ' + e.message);
+            }
+        }
+
+        async function createSheet() {
+            const sheetName = prompt('Masukkan nama sheet baru:');
+            if (!sheetName || !sheetName.trim()) return;
+            try {
+                const response = await fetch(APP_CONFIG.backendUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'createSheet', adminToken, sheetName: sheetName.trim() })
+                });
+                const result = await response.json();
+                if (!result.success) throw new Error(result.error || 'Gagal membuat sheet.');
+                alert(result.message);
+                await initApp();
+            } catch (e) {
+                alert('Gagal: ' + e.message);
+            }
+        }
+
+        async function deleteSheet() {
+            if (!currentTab) return alert('Pilih sheet yang akan dihapus.');
+            const name = currentTab.name;
+            if (dynamicTabs[0] && currentTab.gid === dynamicTabs[0].gid) {
+                return alert('Folder pertama tidak dapat dihapus.');
+            }
+            if (!confirm(`Hapus sheet "${name}" beserta seluruh isinya? Tindakan ini tidak dapat dibatalkan.`)) return;
+            try {
+                const response = await fetch(APP_CONFIG.backendUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'deleteSheet', adminToken, sheetName: name })
+                });
+                const result = await response.json();
+                if (!result.success) throw new Error(result.error || 'Gagal menghapus sheet.');
+                alert(result.message);
+                currentTab = null;
+                await initApp();
+            } catch (e) {
+                alert('Gagal: ' + e.message);
+            }
+        }
+
         async function initApp() {
             const menuContainer = document.getElementById('sidebarMenu');
             const statusText = document.getElementById('updateText');
             const errBox = document.getElementById('errorMessage');
+
+            if (adminToken) setAdminMode(adminToken);
             
             errBox.style.display = 'none';
             statusText.innerText = "Sinkronisasi Tab...";
@@ -451,9 +530,11 @@
             menuContainer.innerHTML = '';
             dynamicTabs.forEach(tab => {
                 const li = document.createElement('li');
+                const isProtected = dynamicTabs[0] && tab.gid === dynamicTabs[0].gid;
                 li.className = `menu-item ${currentTab && currentTab.gid === tab.gid ? 'active' : ''}`;
                 li.onclick = () => switchMenu(tab, li);
-                li.innerHTML = `<span>📁</span><span>${getTabDisplayName(tab)}</span>`;
+                li.title = isProtected ? 'Folder ini tidak dapat dihapus' : `Buka ${getTabDisplayName(tab)}`;
+                li.innerHTML = `<span>📁</span><span>${getTabDisplayName(tab)}</span>${isProtected ? '<span class="menu-lock">🔒</span>' : ''}`;
                 menuContainer.appendChild(li);
             });
         }
@@ -551,7 +632,7 @@
             try {
                 const response = await fetch(APP_CONFIG.backendUrl, {
                     method: 'POST',
-                    body: JSON.stringify({ category: currentTab.name, folderLinks: input })
+                    body: JSON.stringify({ action: 'updateDrive', adminToken: adminToken, category: currentTab.name, folderLinks: input })
                 });
                 const result = await response.json();
                 if(result.success) {
