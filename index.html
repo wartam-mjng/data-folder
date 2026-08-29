@@ -555,10 +555,13 @@
                 });
                 const result = await response.json();
                 if(result.success) {
-                    alert("Berhasil diperbarui!");
+                    const count = result.data && result.data.itemCount || 0;
+                    const warning = result.data && result.data.warnings && result.data.warnings.length
+                        ? `\nPeringatan: ${result.data.warnings.join(' | ')}` : '';
+                    alert(`Berhasil diperbarui!\n${count} item ditemukan.${warning}`);
                     closeModal();
                     fetchData();
-                } else { throw new Error(result.error); }
+                } else { throw new Error(result.error || 'Update Drive gagal.'); }
             } catch (e) { alert("Error: " + e.message); } 
             finally {
                 btn.disabled = false;
