@@ -101,6 +101,12 @@
             white-space: nowrap;
         }
 
+        .menu-group { list-style: none; margin-bottom: 8px; }
+        .menu-group > summary { list-style: none; }
+        .menu-group > summary::-webkit-details-marker { display: none; }
+        .submenu { list-style: none; margin: 2px 0 8px 14px; padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
+        .submenu .menu-item { padding: 10px 12px; margin-bottom: 3px; font-size: 12px; }
+
         .sidebar-footer {
             padding-top: 20px;
             border-top: 1px solid rgba(255, 255, 255, 0.16);
@@ -369,6 +375,7 @@
                 <button id="updateDriveBtn" class="btn btn-primary admin-menu" onclick="openModal()">⚡ Update Drive</button>
                 <button id="createSheetBtn" class="btn admin-menu" onclick="createSheet()">＋ Tambah Sheet</button>
                 <button id="deleteSheetBtn" class="btn admin-menu" onclick="deleteSheet()">🗑 Hapus Sheet</button>
+                <button id="setParentBtn" class="btn admin-menu" onclick="setParent()">↳ Atur Induk</button>
             </div>
         </header>
 
@@ -428,6 +435,7 @@
             document.getElementById('updateDriveBtn').classList.remove('admin-menu');
             document.getElementById('createSheetBtn').classList.remove('admin-menu');
             document.getElementById('deleteSheetBtn').classList.remove('admin-menu');
+            document.getElementById('setParentBtn').classList.remove('admin-menu');
             document.getElementById('adminLoginBtn').innerText = '✓ Admin Aktif';
         }
 
@@ -487,6 +495,29 @@
             }
         }
 
+        async function setParent() {
+            if (!currentTab) return alert('Pilih sheet yang akan diatur.');
+            const choices = dynamicTabs
+                .filter(tab => tab.name !== currentTab.name)
+                .map(tab => getTabDisplayName(tab).replace(/^Folder /, '')).join(', ');
+            const parent = prompt(`Masukkan nama induk atau kosongkan untuk tingkat utama.\nPilihan: ${choices}`, currentTab.parent || '');
+            if (parent === null) return;
+            const parentName = parent.trim();
+            try {
+                const response = await fetch(APP_CONFIG.backendUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'setParent', adminToken, sheetName: currentTab.name, parent: parentName })
+                });
+                const result = await response.json();
+                if (!result.success) throw new Error(result.error || 'Gagal mengatur induk.');
+                alert(result.message);
+                currentTab = null;
+                await initApp();
+            } catch (e) {
+                alert('Gagal: ' + e.message);
+            }
+        }
+
         async function initApp() {
             const menuContainer = document.getElementById('sidebarMenu');
             const statusText = document.getElementById('updateText');
@@ -528,15 +559,36 @@
         function renderSidebar() {
             const menuContainer = document.getElementById('sidebarMenu');
             menuContainer.innerHTML = '';
-            dynamicTabs.forEach(tab => {
+            const renderEntry = (tab, container, depth = 0) => {
                 const li = document.createElement('li');
                 const isProtected = dynamicTabs[0] && tab.gid === dynamicTabs[0].gid;
-                li.className = `menu-item ${currentTab && currentTab.gid === tab.gid ? 'active' : ''}`;
-                li.onclick = () => switchMenu(tab, li);
-                li.title = isProtected ? 'Folder ini tidak dapat dihapus' : `Buka ${getTabDisplayName(tab)}`;
-                li.innerHTML = `<span>📁</span><span>${getTabDisplayName(tab)}</span>${isProtected ? '<span class="menu-lock">🔒</span>' : ''}`;
-                menuContainer.appendChild(li);
-            });
+                const children = dynamicTabs.filter(child => child.parent === tab.name);
+                const itemHtml = `<span>📁</span><span>${getTabDisplayName(tab)}</span>${isProtected ? '<span class="menu-lock">🔒</span>' : ''}`;
+                if (children.length > 0) {
+                    const group = document.createElement('details');
+                    group.className = 'menu-group';
+                    group.open = true;
+                    const summary = document.createElement('summary');
+                    summary.className = `menu-item ${currentTab && currentTab.gid === tab.gid ? 'active' : ''}`;
+                    summary.title = isProtected ? 'Folder ini tidak dapat dihapus' : `Buka ${getTabDisplayName(tab)}`;
+                    summary.innerHTML = itemHtml + '<span class="menu-lock">⌄</span>';
+                    summary.onclick = () => switchMenu(tab, summary);
+                    group.appendChild(summary);
+                    const submenu = document.createElement('ul');
+                    submenu.className = 'submenu';
+                    children.forEach(child => renderEntry(child, submenu, depth + 1));
+                    group.appendChild(submenu);
+                    container.appendChild(group);
+                } else {
+                    li.className = `menu-item ${currentTab && currentTab.gid === tab.gid ? 'active' : ''}`;
+                    li.onclick = () => switchMenu(tab, li);
+                    li.title = isProtected ? 'Folder ini tidak dapat dihapus' : `Buka ${getTabDisplayName(tab)}`;
+                    li.innerHTML = itemHtml;
+                    container.appendChild(li);
+                }
+            };
+            const roots = dynamicTabs.filter(tab => !tab.parent || !dynamicTabs.some(parent => parent.name === tab.parent));
+            roots.forEach(tab => renderEntry(tab, menuContainer));
         }
 
         function switchMenu(tab, el) {
