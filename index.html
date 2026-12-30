@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drive Link Hub | Dashboard Dinamis</title>
+    <title>MicrositeKu</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -345,7 +345,7 @@
     <aside>
         <div class="sidebar-header">
             <div style="background: var(--primary); color: white; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">D</div>
-            <span>DriveHub</span>
+            <span>MicrositeKu</span>
         </div>
         
         <ul id="sidebarMenu" class="menu-list">
@@ -362,7 +362,7 @@
     <main>
         <header>
             <div>
-                <h1 id="pageTitle">DriveHub</h1>
+                <h1 id="pageTitle">MicrositeKu</h1>
                 <p id="pageSubtitle" class="subtitle">Memuat data dari Google Sheets...</p>
                 <div id="lastUpdate" class="status-badge">
                     <span class="pulse"></span>
@@ -597,8 +597,8 @@
             if (el) el.classList.add('active');
             
             const displayName = getTabDisplayName(tab);
-            document.getElementById('pageTitle').innerText = displayName;
-            document.getElementById('pageSubtitle').innerText = `File/Folder dalam ${displayName}`;
+            document.getElementById('pageTitle').innerText = 'MicrositeKu';
+            document.getElementById('pageSubtitle').innerText = `File/Folder dalam ${displayName.replace(/^Folder /, '')}`;
             fetchData();
         }
 
