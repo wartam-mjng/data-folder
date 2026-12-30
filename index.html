@@ -563,7 +563,7 @@
                 const li = document.createElement('li');
                 const isProtected = dynamicTabs[0] && tab.gid === dynamicTabs[0].gid;
                 const children = dynamicTabs.filter(child => child.parent === tab.name);
-                const itemHtml = `<span>📁</span><span>${getTabDisplayName(tab)}</span>${isProtected ? '<span class="menu-lock">🔒</span>' : ''}`;
+                const itemHtml = `<span>📁</span><span>${getTabDisplayName(tab).replace(/^Folder /, '')}</span>${isProtected ? '<span class="menu-lock">🔒</span>' : ''}`;
                 if (children.length > 0) {
                     const group = document.createElement('details');
                     group.className = 'menu-group';
