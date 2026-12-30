@@ -131,11 +131,11 @@
         }
 
         /* Content Area */
-        main { 
-            flex: 1; 
-            margin-left: var(--sidebar-width); 
+        main {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
             padding: 48px 60px;
-            max-width: 1400px;
+            min-width: 0;
         }
 
         header { 
@@ -326,7 +326,7 @@
             .menu-item:hover { transform: none; }
             .sidebar-footer { padding-top: 12px; }
             .btn-sheet { padding: 10px; font-size: 12px; }
-            main { margin-left: 0; padding: 26px 16px 34px; }
+            main { margin-left: 0; width: 100%; padding: 26px 16px 34px; }
             header { display: block; margin-bottom: 26px; }
             header { padding: 22px 20px; border-radius: 20px; top: 118px; }
             h1 { font-size: 26px; }
